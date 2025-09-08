@@ -1,11 +1,21 @@
+{-# OPTIONS_GHC -Wno-missing-methods #-}
+
 module Micrograd.Engine
   ( Op (..),
     evaluate,
+    evaluateNoVars,
+    var,
   )
 where
 
+import Data.IntMap.Lazy (IntMap)
+import Data.IntMap.Lazy qualified as IntMap
+import Data.Maybe (fromMaybe)
+import Prelude hiding (lookup)
+
 data Op
-  = Scalar Double
+  = Constant Double
+  | Var Int
   | Negate Op
   | Abs Op
   | ReLU Op
@@ -16,29 +26,36 @@ data Op
   | Exponentiate Op Op
   deriving (Eq, Show)
 
+var :: Int -> Op
+var = Var
+
 instance Num Op where
   (+) = Add
   (*) = Multiply
   negate = Negate
   abs = Abs
   signum = Signum
-  fromInteger x = Scalar (fromInteger x)
+  fromInteger x = Constant (fromInteger x)
 
 instance Fractional Op where
   (/) = Divide
-  fromRational x = Scalar (fromRational x)
+  fromRational x = Constant (fromRational x)
 
 instance Floating Op where
   (**) = Exponentiate
 
-evaluate :: Op -> Double
-evaluate op = case op of
-  Scalar x -> x
-  Abs x -> abs (evaluate x)
-  Signum x -> signum (evaluate x)
-  Negate x -> negate (evaluate x)
-  ReLU x -> max 0 (evaluate x)
-  Add x y -> evaluate x + evaluate y
-  Multiply x y -> evaluate x * evaluate y
-  Exponentiate x y -> evaluate x ** evaluate y
-  Divide x y -> evaluate x / evaluate y
+evaluate :: IntMap Double -> Op -> Double
+evaluate m op = case op of
+  Constant x -> x
+  Abs x -> abs (evaluate m x)
+  Signum x -> signum (evaluate m x)
+  Negate x -> negate (evaluate m x)
+  ReLU x -> max 0 (evaluate m x)
+  Add x y -> evaluate m x + evaluate m y
+  Multiply x y -> evaluate m x * evaluate m y
+  Exponentiate x y -> evaluate m x ** evaluate m y
+  Divide x y -> evaluate m x / evaluate m y
+  Var i -> fromMaybe (error ("Variable " ++ show i ++ " not found")) (IntMap.lookup i m)
+
+evaluateNoVars :: Op -> Double
+evaluateNoVars = evaluate IntMap.empty

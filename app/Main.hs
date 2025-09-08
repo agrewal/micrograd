@@ -1,11 +1,15 @@
 module Main where
 
+import Data.IntMap.Lazy (IntMap)
+import Data.IntMap.Lazy qualified as IntMap
 import Micrograd.Engine
 
 main :: IO ()
 main = do
-  let a :: Op = -4
-  let b :: Op = 2
+  -- let a :: Op = -4
+  -- let b :: Op = 2
+  let a = var 0
+  let b = var 1
   let c = a + b
   let d = a * b + b ** 3
   let c' = c + c + 1
@@ -16,5 +20,6 @@ main = do
   let f = e ** 2
   let g = f / 2.0
   let g' = g + 10 / f
+  let m :: IntMap Double = IntMap.fromList [(0, -4), (1, 2)]
   putStrLn $ "g': " ++ show g'
-  putStrLn $ "g' evaluated: " ++ show (evaluate g')
+  putStrLn $ "g' evaluated: " ++ show (evaluate m g')
