@@ -23,3 +23,6 @@ main = do
   let m :: IntMap Double = IntMap.fromList [(0, -4), (1, 2)]
   putStrLn $ "g': " ++ show g'
   putStrLn $ "g' evaluated: " ++ show (evaluate m g')
+  let (val, grad) = evaluateWithBackwardGradient m g' 1
+  putStrLn $ "g' evaluated with backward gradient: " ++ show val
+  putStrLn $ "Gradient: " ++ show grad
