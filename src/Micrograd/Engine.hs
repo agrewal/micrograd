@@ -32,6 +32,9 @@ instance Fractional Op where
   (/) = Divide
   fromRational x = Scalar (fromRational x)
 
+instance Floating Op where
+  (**) = Exponentiate
+
 evaluate :: Op -> Double
 evaluate op = case op of
   Scalar x -> x
