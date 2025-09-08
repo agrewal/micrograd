@@ -1,10 +1,6 @@
--- {-# LANGUAGE ExistentialQuantification #-}
--- {-# LANGUAGE GADTs #-}
-
 module Micrograd.Engine
   ( Op (..),
     evaluate,
-    backward,
   )
 where
 
@@ -46,20 +42,3 @@ evaluate op = case op of
   Multiply x y -> evaluate x * evaluate y
   Exponentiate x y -> evaluate x ** evaluate y
   Divide x y -> evaluate x / evaluate y
-
-backward :: Op -> Double -> Double
-backward op grad = case op of
-  Scalar _ -> grad
-  Abs x -> backward x (grad * signum (evaluate x))
-  Signum _ -> 0
-  Negate x -> backward x (negate grad)
-  ReLU x -> if evaluate x > 0 then backward x grad else 0
-  Add x y -> backward x grad + backward y grad
-  Multiply x y ->
-    backward x (grad * evaluate y) + backward y (grad * evaluate x)
-  Exponentiate x y ->
-    backward x (grad * evaluate y * (evaluate x ** (evaluate y - 1)))
-      + backward y (grad * (evaluate x ** evaluate y) * log (evaluate x))
-  Divide x y ->
-    backward x (grad / evaluate y)
-      + backward y (negate grad * evaluate x / (evaluate y ** 2))
