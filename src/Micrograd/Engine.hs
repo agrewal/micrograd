@@ -6,6 +6,7 @@ module Micrograd.Engine
     evaluateNoVars,
     evaluateWithBackwardGradient,
     var,
+    constant,
   )
 where
 
@@ -29,6 +30,9 @@ data Op
 
 var :: Int -> Op
 var = Var
+
+constant :: Double -> Op
+constant = Constant
 
 instance Num Op where
   (+) = Add
